@@ -2,3 +2,6 @@ flask>=3.0
 flask-cors>=4.0
 groq>=0.9
 python-dotenv>=1.0
+# Optionnel (import de recettes) : récupère l'audio d'une vidéo TikTok/Instagram dont la légende ne contient pas la recette.
+# Sans lui, l'utilisateur peut toujours envoyer la vidéo lui-même depuis le site.
+yt-dlp>=2026.6

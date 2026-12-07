@@ -800,3 +800,30 @@ body.is-offline .app-container { padding-top: 44px; }
 .plan-reroll-all { flex: 1; padding: 10px 12px; border-radius: 12px; border: none; background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
 .plan-reroll-all:disabled { opacity: 0.5; cursor: wait; }
 .plan-reroll-bar.hidden-mode { display: none; }
+
+/* ==========================================================================
+   IMPORT D'UNE RECETTE (lien TikTok / Instagram / YouTube / article)
+   ========================================================================== */
+.welcome-import { margin-top: 10px; padding: 8px 14px; background: transparent; border: none; color: var(--text-muted); font-size: 0.88rem; cursor: pointer; line-height: 1.4; transition: color 0.2s; }
+.welcome-import strong { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.welcome-import:hover { color: var(--text-light); }
+.import-modal { max-width: 560px; gap: 14px; }
+.import-form { display: flex; flex-direction: column; gap: 8px; }
+.import-form .pref-input { width: 100%; font-family: inherit; }
+.import-form .pref-label small { font-weight: 400; }
+.import-platforms { display: flex; flex-wrap: wrap; gap: 6px; }
+.import-platforms span { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); border: 1px solid var(--border-glass); border-radius: 999px; padding: 3px 9px; }
+.import-more { border: 1px solid var(--border-glass); border-radius: 12px; padding: 10px 12px; margin-top: 4px; }
+.import-more[open] { display: flex; flex-direction: column; gap: 8px; }
+.import-more summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--text-light); }
+.import-more .pref-textarea { min-height: 90px; font-size: 0.9rem; }
+.import-file { font-size: 0.85rem; color: var(--text-muted); max-width: 100%; }
+.import-file::file-selector-button { margin-right: 10px; background: var(--element-bg); border: 1px solid var(--border-glass); color: var(--text-light); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.import-check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; cursor: pointer; }
+.import-check input { margin-top: 3px; accent-color: var(--accent); }
+.import-error { font-size: 0.85rem; line-height: 1.45; color: var(--text-light); background: rgba(244, 63, 94, 0.12); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px; }
+.import-legal { font-size: 0.75rem; text-align: center; }
+.recipe-source { max-width: 620px; margin: -8px auto 18px; font-size: 0.82rem; line-height: 1.5; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.recipe-source a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.recipe-source .rs-note { font-size: 0.78rem; }
+.recipe-source .rs-tip { font-style: italic; }

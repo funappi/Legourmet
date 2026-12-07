@@ -227,6 +227,13 @@
             <div class="result-head">
                 <button id="btn-favorite-recipe" class="btn-fav-star" style="display: none;" aria-label="Mettre en favori">☆</button>
                 <div class="topbar-actions" role="toolbar" aria-label="Mes outils">
+                    <button id="open-import-btn" class="topbar-btn" aria-label="Importer une recette depuis un lien TikTok, Instagram, YouTube ou un article" title="Importer une recette (TikTok, Instagram, YouTube, article)">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"></path>
+                        </svg>
+                        <span class="topbar-btn-text">Importer</span>
+                    </button>
+                    <span class="topbar-sep" aria-hidden="true"></span>
                     <button id="open-planning-btn" class="topbar-btn" aria-label="Ouvrir le planning de la semaine" title="Planifier mes repas de la semaine">
                         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><line x1="3.5" y1="10" x2="20.5" y2="10"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="16" y1="3" x2="16" y2="7"></line>
@@ -309,12 +316,14 @@
                 </div>
 
                 <button type="button" id="welcome-surprise-btn" class="welcome-surprise">🎲 Surprends-moi</button>
+                <button type="button" id="welcome-import-btn" class="welcome-import">🔗 Tu as vu une recette sur TikTok, Instagram ou un blog ? <strong>Importe-la</strong></button>
             </section>
 
             <div class="mrcook-layout" id="recipeCard">
                 <div class="recipe-top-header" style="text-align: center; margin-bottom: 25px;">
                     <p id="recipeKicker" class="recipe-kicker hidden-mode"></p>
                     <h2 id="recipeTitle" class="main-recipe-title" style="margin-bottom: 20px;">Laboratoire Culinaire</h2>
+                    <div id="recipeSource" class="recipe-source hidden-mode"></div>
 
                     <div class="plate-wrapper" id="interactivePlateWrapper" style="margin: 0 auto;">
                         <div id="glow-original" class="plate-glow glow-original active"></div>
@@ -447,6 +456,37 @@
             </div>
             <div id="history-container" class="ideas-list"></div>
             <button id="clear-history-btn" class="retry-btn">Vider l'historique</button>
+        </div>
+    </div>
+
+    <div id="import-modal-overlay" class="modal-overlay hidden-mode">
+        <div class="ideas-modal glass import-modal" role="dialog" aria-modal="true" aria-labelledby="import-title">
+            <div class="modal-header">
+                <h3 id="import-title">🔗 Importer une recette</h3>
+                <button id="close-import-btn" class="close-modal-btn" aria-label="Fermer l'import">✕</button>
+            </div>
+            <p class="settings-help">Colle le lien d'une vidéo TikTok, Instagram, YouTube ou d'un article. Le chef récupère la recette, la traduit en français et l'affiche dans tes unités (Préférences &gt; Unités).</p>
+            <form id="import-form" class="import-form" autocomplete="off" novalidate>
+                <label for="import-url" class="pref-label">Lien</label>
+                <input type="url" id="import-url" class="pref-input" inputmode="url" maxlength="600" placeholder="https://www.tiktok.com/@…/video/…">
+                <div class="import-platforms" aria-hidden="true"><span>TikTok</span><span>Instagram</span><span>YouTube</span><span>Blogs &amp; articles</span></div>
+
+                <details id="import-more" class="import-more">
+                    <summary>Le lien ne suffit pas ? Colle le texte ou envoie la vidéo</summary>
+                    <label for="import-text" class="pref-label">Texte de la recette <small>(légende, commentaire, page…)</small></label>
+                    <textarea id="import-text" class="pref-textarea" rows="5" maxlength="20000" placeholder="Colle ici la légende, le commentaire épinglé ou le texte de la recette, dans n'importe quelle langue."></textarea>
+
+                    <label for="import-media" class="pref-label">Vidéo ou audio <small>(si la recette n'est dite qu'à l'oral · 25 Mo max)</small></label>
+                    <input type="file" id="import-media" class="import-file" accept="video/*,audio/*">
+                    <p class="settings-help">Le chef écoute la vidéo avec ta clé Groq (transcription Whisper), puis en tire la recette.</p>
+
+                    <label class="import-check"><input type="checkbox" id="import-listen" checked> Écouter la vidéo automatiquement si la légende ne contient pas la recette</label>
+                </details>
+
+                <p id="import-error" class="import-error hidden-mode" role="alert"></p>
+                <button type="submit" id="import-submit" class="btn-primary">Importer la recette</button>
+            </form>
+            <p class="settings-help import-legal">La recette reste celle de son auteur : la fiche garde le lien vers l'original.</p>
         </div>
     </div>
 
@@ -649,6 +689,7 @@
     <script defer src="menu.js"></script>
     <script defer src="planning.js"></script>
     <script defer src="cooking.js"></script>
+    <script defer src="import.js"></script>
     <script defer src="pwa.js"></script>
     <script defer src="main.js"></script>
 </body>
