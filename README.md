@@ -104,7 +104,7 @@ Un seul plat est généré à la fois (ménage le quota du plan gratuit de Groq)
 
 ## 🔗 Importer une recette (TikTok, Instagram, YouTube, article)
 
-Bouton **Importer** (en haut) ou lien sous « Surprends-moi » : on colle un lien, et le chef renvoie une fiche Le Gourmet **en français**, en **métrique pour 1 personne**, affichée ensuite dans les unités choisies (Préférences > Unités : métrique / US, °C / °F / thermostat). La fiche s'ouvre pour le nombre de personnes de l'original et garde le lien vers la source. Les versions Healthy, Protéiné et Gourmand se génèrent au clic à partir de la recette importée.
+En haut de la page, un sélecteur passe de **🧑‍🍳 Création** à **🔗 Internet** (l'un ou l'autre ; mode au démarrage réglable dans Préférences, Création par défaut). Les outils (Planning, Préférences, Historique, Favoris) sont dans le menu ☰ en haut à droite. Dans le mode Internet, on colle un lien, et le chef renvoie une fiche Le Gourmet **en français**, en **métrique pour 1 personne**, affichée ensuite dans les unités choisies (Préférences > Unités : métrique / US, °C / °F / thermostat). La fiche s'ouvre pour le nombre de personnes de l'original et garde le lien vers la source. Les versions Healthy, Protéiné et Gourmand se génèrent au clic à partir de la recette importée.
 
 | Source | Ce que le serveur lit |
 |---|---|
