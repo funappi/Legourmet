@@ -290,6 +290,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function openRecipePack({ pack, context = null, historyId = null, keepMenu = false, fromPlan = false }) {
         if (!keepMenu) Menu.hideTabs();
         if (!fromPlan) Planning.hideSide();
+        AppMode.leaveHome();
         AppState.activeRecipePack = pack;
         AppState.activeRecipeContext = context;
         AppState.activeHistoryId = historyId;
@@ -1155,6 +1156,7 @@ document.addEventListener("DOMContentLoaded", () => {
     Planning.init(LG);
     Shopping.init();
     Cooking.init(LG);
+    AppMode.init();
     Importer.init(LG);
 
     // Courses de la recette affichée (ou du menu complet s'il y en a un)
@@ -1274,7 +1276,8 @@ document.addEventListener("DOMContentLoaded", () => {
         (source.warnings || []).forEach(w => notes.push(w));
         el.innerHTML = `<span>Source : ${link}${facts.length ? " · " + escapeHtml(facts.join(" · ")) : ""}</span>`
             + notes.map(n => `<span class="rs-note">${escapeHtml(n)}</span>`).join("")
-            + (variantKey === "original" ? (source.tips || []).map(t => `<span class="rs-tip">💡 ${escapeHtml(t)}</span>`).join("") : "");
+            + (variantKey === "original" ? (source.tips || []).map(t => `<span class="rs-tip">💡 ${escapeHtml(t)}</span>`).join("") : "")
+            + (AppMode.current() === "web" ? `<button type="button" class="rs-again" data-html2canvas-ignore="true">🔗 Importer une autre recette</button>` : "");
     }
 
     // --- 11. MOTEUR DE RENDU INTERACTIF ---
