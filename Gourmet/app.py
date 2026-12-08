@@ -6,14 +6,19 @@ import os
 import re
 import json
 import sqlite3
+import sys
 import unicodedata
 from dotenv import load_dotenv
 
 # Verrouillage du chemin absolu
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+import importer   # import de recettes depuis un lien (TikTok, Instagram, YouTube, blogs)
 
 app = Flask(__name__, static_folder='static')
+app.config["MAX_CONTENT_LENGTH"] = 26 * 1024 * 1024   # vidéo envoyée pour transcription : 25 Mo max (limite Whisper)
 CORS(app)
 
 @app.after_request
@@ -25,6 +30,10 @@ def surface_llm_errors(resp):
         msg = {401: "Clé API absente ou refusée par Groq.", 429: "Quota Groq atteint."}.get(code, "Génération impossible pour le moment.")
         return json_response({"error": msg, "detail": detail or ""}, code or resp.status_code)
     return resp
+
+@app.errorhandler(413)
+def too_large(_e):
+    return json_response({"error": "Fichier trop lourd : 25 Mo maximum (limite de la transcription Groq).", "code": "media_too_big"}, 413)
 
 # BYOK : le serveur n'a AUCUNE clé API. Chaque visiteur utilise la sienne (en-tête X-Groq-Key envoyé par le site),
 # donc aucun quota du propriétaire n'est consommé par des inconnus.
@@ -724,6 +733,187 @@ def suggest_substitute():
 
     result = ask_llm_checked(prompt, data, extract=lambda r: [{"ingredients": [{"name": r["name"]}], "steps": [r["note"]]}], parse=parse)
     return json_response({"substitute": result}) if result else json_response({"error": "Suggestion impossible pour le moment."}, 500)
+
+# ==========================================
+# 🔗 IMPORT D'UNE RECETTE (lien TikTok / Instagram / YouTube / article, texte collé, vidéo envoyée)
+# ==========================================
+WHISPER_MODEL = os.getenv("GROQ_WHISPER_MODEL", "whisper-large-v3-turbo")
+LANG_NAMES = {"en": "de l'anglais", "es": "de l'espagnol", "it": "de l'italien", "de": "de l'allemand", "pt": "du portugais",
+              "nl": "du néerlandais", "ko": "du coréen", "ja": "du japonais", "zh": "du chinois", "ar": "de l'arabe",
+              "tr": "du turc", "pl": "du polonais", "ru": "du russe", "hi": "de l'hindi", "th": "du thaï", "vi": "du vietnamien"}
+
+def transcribe(data, filename):
+    """Transcription Whisper (Groq) avec la clé de l'utilisateur. Renvoie le texte, ou None (g.llm_error renseigné)."""
+    user_key = request.headers.get("X-Groq-Key", "").strip()[:200]
+    if not user_key:
+        g.llm_error, g.llm_detail = 401, "Aucune clé API reçue."
+        return None
+    try:
+        result = Groq(api_key=user_key).audio.transcriptions.create(
+            file=(filename or "media.mp4", data), model=WHISPER_MODEL, response_format="json", temperature=0)
+        return str(getattr(result, "text", "") or (result.get("text", "") if isinstance(result, dict) else "")).strip()
+    except Exception as e:
+        print(f"[ERREUR WHISPER] : {e}")
+        g.llm_detail = f"Transcription : {type(e).__name__}: {e}"[:300]
+        status = getattr(e, "status_code", None)
+        g.llm_error = 401 if status in (401, 403) else 429 if status == 429 else None
+        return None
+
+def import_prompt(platform, url, content):
+    where = f"{importer.PLATFORM_LABELS.get(platform, 'le web')}" + (f" ({url})" if url else "")
+    return f"""Tu es un chef cuisinier et traducteur. Voici le contenu BRUT d'une recette trouvée sur {where}.
+    Il peut être dans n'importe quelle langue, mal structuré, contenir des hashtags, des emojis, de la publicité,
+    des appels à s'abonner ou une transcription orale approximative (fautes, répétitions).
+
+    CONTENU :
+    <<<
+{content}
+    >>>
+
+    TA MISSION : reconstituer FIDÈLEMENT la recette décrite. Ne l'invente pas, ne l'améliore pas, ne remplace aucun ingrédient.
+    - TRADUCTION : tout en français naturel, avec les noms d'ingrédients courants en France
+      (ex. « heavy cream » → « crème liquide entière », « all-purpose flour » → « farine de blé », « scallions » → « oignons nouveaux »,
+      « gochujang » reste « gochujang »). Ignore hashtags, emojis, publicité et texte sans rapport.
+    - UNITÉS MÉTRIQUES UNIQUEMENT : solides en "g", liquides en "ml", petites quantités en "c.à.s", "c.à.c" ou "pincée", éléments entiers en "pièce".
+      Convertis cups, oz, lb, sticks, tbsp, tsp, « tasses »… (1 cup de farine ≈ 125 g ; de sucre ≈ 200 g ; de riz cru ≈ 190 g ;
+      de fromage râpé ≈ 100 g ; de liquide = 240 ml ; 1 stick de beurre = 113 g ; 1 oz = 28 g ; 1 lb = 454 g ; 1 tbsp = 1 c.à.s ; 1 tsp = 1 c.à.c).
+      N'écris JAMAIS "u", "cup", "oz", "lb", "tbsp" ni "tsp".
+    - TEMPÉRATURES en °C dans les étapes (350 °F → 180 °C ; gas mark 4 → 180 °C).
+    - PORTIONS : repère pour combien de personnes est la recette (« serves 4 », « pour 6 », « 12 cookies » = estime les personnes) ;
+      si rien n'est dit, estime. Les quantités des ingrédients sont POUR 1 PERSONNE : divise (décimales autorisées, ex. 0.5 pièce).
+    - QUANTITÉS ABSENTES de la source : estime des quantités réalistes et mets "quantities_estimated": true.
+    - ÉTAPES : 3 à 15 étapes claires et complètes, dans l'ordre, en français, sans emojis.
+    - Temps en minutes (estime s'ils manquent). nova_score, kcal_100g et macros (pour 1 personne) : estimations.
+    - "tips" : astuces du créateur s'il y en a (3 maximum, phrases courtes en français), sinon [].
+    - "source_language" : code ISO de la langue d'origine ("fr", "en", "es", "ko"…).
+    - SI LE CONTENU NE CONTIENT PAS DE RECETTE EXPLOITABLE (légende vague, « recette en commentaire », « lien en bio », musique seule…),
+      renvoie uniquement : {{"found": false, "reason": "phrase courte en français"}}
+
+    Sinon, renvoie UNIQUEMENT un objet JSON brut de cette forme, sans texte autour :
+    {{"found": true, "source_language": "en", "servings": 4, "quantities_estimated": false, "tips": [],
+      "title": "Nom du plat en français", "prep_time": "15", "cook_time": "20", "total_time": "35",
+      "nova_score": 2, "kcal_100g": 145, "macros": {{"proteines": "25g", "lipides": "10g", "glucides": "40g"}},
+      "ingredients": [{{"name": "Farine de blé", "qty": 62.5, "unit": "g"}}],
+      "steps": ["Étape 1...", "Étape 2..."]}}"""
+
+@app.route('/import-recipe', methods=['POST'])
+def import_recipe():
+    """Reçoit {url, text, listen} en JSON, ou en formulaire avec un fichier « media » (vidéo/audio à transcrire).
+    Un seul appel LLM (+ une transcription Whisper si la recette n'est dite qu'à l'oral)."""
+    if request.files or request.form:
+        form = request.form
+        url, text, listen = form.get("url", ""), form.get("text", ""), form.get("listen", "auto")
+        upload = request.files.get("media")
+    else:
+        data = request.get_json(silent=True) or {}
+        url, text, listen = data.get("url", ""), data.get("text", ""), data.get("listen", "auto")
+        upload = None
+    text = str(text or "")[:20000].strip()
+    url = clean(url or importer.first_url(text), 600)
+    listen = listen if listen in ("auto", "always", "never") else "auto"
+    if url and not importer.valid_url(url):
+        return json_response({"error": "Ce lien n'est pas valide.", "code": "bad_url"}, 400)
+    if not url and not text and not upload:
+        return json_response({"error": "Colle un lien, un texte ou envoie une vidéo.", "code": "empty"}, 400)
+
+    platform = importer.detect_platform(url) if url else "text"
+    source = {"url": url, "platform": platform, "author": "", "title": "", "thumbnail": ""}
+    parts, warnings = [], []
+    fetched_caption, media_hint = "", ""
+
+    # 1. Texte de la source (légende, description, page web)
+    if url:
+        try:
+            if platform == "tiktok":
+                info = importer.fetch_tiktok(url)
+                fetched_caption = info["caption"]
+            elif platform == "instagram":
+                info = importer.fetch_instagram(url)
+                fetched_caption, media_hint = info["caption"], info.get("video_url", "")
+            elif platform == "youtube":
+                info = importer.fetch_youtube(url)
+                fetched_caption = info["caption"]
+            else:
+                info = importer.fetch_web(url)
+                fetched_caption = info["content"]
+                source["structured"] = info.get("structured", False)
+            source.update({k: info.get(k, "") for k in ("url", "author", "thumbnail")})
+            source["title"] = info.get("title", "")
+            if fetched_caption:
+                parts.append(("LÉGENDE / DESCRIPTION" if platform in importer.VIDEO_PLATFORMS else "PAGE", fetched_caption))
+        except importer.ImportProblem as p:
+            if not text and not upload:
+                return json_response({"error": p.message, "code": p.code}, p.status)
+            warnings.append(p.message)
+    if text and text != url:
+        parts.append(("TEXTE COLLÉ PAR L'UTILISATEUR", text))
+
+    # 2. Audio (V3) : vidéo envoyée, ou récupérée par le serveur si le texte ne suffit pas
+    known = "\n".join(p[1] for p in parts)
+    want_audio = bool(upload) or (platform in importer.VIDEO_PLATFORMS and listen != "never"
+                                  and (listen == "always" or not importer.looks_like_recipe(known)))
+    if want_audio:
+        media, filename = None, ""
+        if upload:
+            media, filename = upload.read(importer.MAX_MEDIA_BYTES + 1), upload.filename or "media.mp4"
+            if len(media) > importer.MAX_MEDIA_BYTES:
+                return json_response({"error": "Fichier trop lourd : 25 Mo maximum.", "code": "media_too_big"}, 413)
+        else:
+            try:
+                media, filename = importer.download_media(source["url"] or url, platform, media_hint)
+            except importer.ImportProblem as p:
+                if not parts:
+                    return json_response({"error": p.message, "code": p.code, "can_upload": True}, 422)
+                warnings.append(p.message)
+        if media:
+            spoken = transcribe(media, filename)
+            if spoken is None:
+                if g.get("llm_error") or not parts:   # clé refusée / quota : renvoyé en 401 / 429 par surface_llm_errors
+                    return json_response({"error": "Transcription impossible pour le moment.", "detail": g.get("llm_detail", "")}, 500)
+                warnings.append("La vidéo n'a pas pu être écoutée : recette lue dans la légende seulement.")
+            elif spoken:
+                parts.append(("CE QUI EST DIT DANS LA VIDÉO (transcription automatique)", spoken))
+                source["transcribed"] = True
+            elif not parts:
+                return json_response({"error": "Aucune parole n'a été reconnue dans cette vidéo.", "code": "no_speech"}, 422)
+
+    if not parts:
+        return json_response({"error": "Rien à lire à cette adresse. Colle le texte de la recette, ou envoie la vidéo.",
+                              "code": "no_content", "can_upload": platform in importer.VIDEO_PLATFORMS}, 422)
+
+    content = importer.clip("\n\n".join(f"[{label}]\n{value}" for label, value in parts))
+
+    # 3. UN appel LLM : structure + traduction + unités métriques pour 1 personne
+    raw = ask_llm(import_prompt(platform, source["url"], content))
+    if raw is None:
+        return json_response({"error": "Import impossible pour le moment."}, 500)
+    if not isinstance(raw, dict) or raw.get("found") is False:
+        reason = clean((raw or {}).get("reason", ""), 200) if isinstance(raw, dict) else ""
+        video = platform in importer.VIDEO_PLATFORMS and not source.get("transcribed")
+        if video:
+            msg = (reason or "Pas de recette dans la légende.") + " Envoie la vidéo pour que le chef l'écoute, ou colle le texte de la recette."
+        else:
+            msg = reason or "Je n'ai pas trouvé de recette exploitable dans ce contenu."
+        return json_response({"error": msg, "code": "no_recipe", "can_upload": video}, 422)
+    try:
+        recipe = sanitize_variant(raw)
+    except ValueError as e:
+        g.llm_detail = f"Réponse IA invalide : {e}"
+        return json_response({"error": "Le chef n'a pas réussi à mettre cette recette en forme. Réessaie."}, 500)
+
+    try:
+        servings = max(1, min(24, int(round(float(raw.get("servings") or 1)))))
+    except (TypeError, ValueError):
+        servings = 1
+    lang = clean(raw.get("source_language", ""), 5).lower()[:2]
+    source.update({
+        "servings": servings,
+        "language": lang,
+        "language_name": LANG_NAMES.get(lang, ""),
+        "quantities_estimated": bool(raw.get("quantities_estimated")),
+        "tips": _clean_list(raw.get("tips"), 3, 200),
+    })
+    return json_response({"recipe": recipe, "source": source, "warnings": warnings[:3]})
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0')
