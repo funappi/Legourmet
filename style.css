@@ -980,4 +980,4 @@ html[data-mode="web"][data-view="home"] .web-home { display: flex; }
 .theme-swatch:hover { color: var(--text-light); }
 .theme-swatch[aria-pressed="true"] { border-color: var(--accent); color: var(--text-light); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .theme-dot { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--dot-a) 0 50%, var(--dot-bg) 50% 100%); box-shadow: 0 0 0 2px var(--card-solid), 0 0 0 3px var(--border-glass), 0 0 12px color-mix(in srgb, var(--dot-a) 45%, transparent); }
-.wh-bowl { width: 84px; height: 84px; display: block; }
+.wh-bowl { width: 78px; height: auto; display: block; }
