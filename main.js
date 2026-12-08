@@ -312,6 +312,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (window.matchMedia?.("(max-width: 768px)").matches) UIManager.closeSidebar();
     DOM.get("close-sidebar-btn")?.addEventListener("click", UIManager.closeSidebar);
 
+    // Menu déroulant des outils : le burger tourne pendant que la liste se déroule ; se referme au choix d'un outil.
+    (() => {
+        const menu = DOM.get("toolsMenu"), btn = DOM.get("tools-menu-btn");
+        if (!menu || !btn) return;
+        const setOpen = (open) => {
+            menu.classList.toggle("is-open", open);
+            btn.setAttribute("aria-expanded", String(open));
+            btn.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu : planning, préférences, historique, favoris");
+        };
+        btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(!menu.classList.contains("is-open")); });
+        DOM.get("tools-menu-list")?.addEventListener("click", (e) => { if (e.target.closest(".tm-item")) setOpen(false); });
+        document.addEventListener("click", (e) => { if (!menu.contains(e.target)) setOpen(false); });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && menu.classList.contains("is-open")) { setOpen(false); btn.focus(); }
+        });
+    })();
+
     DOM.get("theme-toggle")?.addEventListener("click", () => {
         const root = document.documentElement;
         root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";

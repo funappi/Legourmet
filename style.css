@@ -882,3 +882,35 @@ html[data-mode="web"][data-view="home"] .web-home { display: flex; }
     .result-head .var-tab { font-size: 0.68rem; padding: 10px 2px; }
     .mode-opt { padding: 0 10px; }
 }
+
+/* ==========================================================================
+   MENU DÉROULANT DES OUTILS (planning, préférences, historique, favoris)
+   Le burger fait un tour sur lui-même pendant que le menu se déroule comme une langue.
+   ========================================================================== */
+.tools-menu { --tm-speed: 0.45s; position: absolute; top: 18px; right: 20px; z-index: 70; }
+.tools-menu-btn { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; background: var(--card-solid); border: 1px solid var(--border-glass); border-radius: 50%; color: var(--text-light); cursor: pointer; box-shadow: 0 6px 18px var(--shadow-color); transition: border-color 0.2s, color 0.2s; touch-action: manipulation; }
+.tools-menu-btn:hover, .tools-menu.is-open .tools-menu-btn { border-color: var(--accent); color: var(--accent); }
+.tools-menu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tm-bars { display: flex; flex-direction: column; gap: 4px; width: 20px; transition: transform var(--tm-speed) linear; }
+.tm-bars span { display: block; height: 2px; border-radius: 2px; background: currentColor; }
+.tools-menu.is-open .tm-bars { transform: rotate(360deg); }
+
+.tools-menu-list { position: absolute; top: calc(100% + 8px); right: 0; display: flex; flex-direction: column; gap: 2px; min-width: 220px; padding: 6px; background: var(--card-solid); border: 1px solid var(--border-glass); border-radius: 18px; box-shadow: 0 14px 34px var(--shadow-color);
+    transform-origin: top right; clip-path: inset(0 0 100% 0 round 18px); transform: translateY(-6px); visibility: hidden;
+    transition: clip-path var(--tm-speed) linear, transform var(--tm-speed) linear, visibility 0s linear var(--tm-speed); }
+.tools-menu.is-open .tools-menu-list { clip-path: inset(0 0 0 0 round 18px); transform: translateY(0); visibility: visible; transition: clip-path var(--tm-speed) linear, transform var(--tm-speed) linear, visibility 0s; }
+.tools-menu-list .tm-item { width: 100%; justify-content: flex-start; height: 44px; padding: 0 14px; border-radius: 12px; }
+.tools-menu-list .topbar-btn-text { display: inline; }
+.tools-menu-list .topbar-btn .settings-count { position: static; margin-left: auto; }
+@media (prefers-reduced-motion: reduce) { .tools-menu { --tm-speed: 0.01s; } }
+@media (min-width: 1180px) { body.has-plan-side .tools-menu { right: 330px; } }
+
+/* Versions centrées ; l'étoile des favoris passe dans le coin de la fiche */
+.result-head { align-items: center; }
+.result-head .variation-tabs { justify-content: center; }
+.mrcook-layout { position: relative; }
+.card-fav-star { position: absolute; top: 14px; right: 14px; z-index: 2; }
+@media (max-width: 850px) {
+    .tools-menu { top: 15px; right: 15px; }
+    .card-fav-star { top: 10px; right: 10px; }
+}

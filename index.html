@@ -232,39 +232,41 @@
                 </div>
             </div>
 
+            <div class="tools-menu" id="toolsMenu">
+                <button type="button" id="tools-menu-btn" class="tools-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="tools-menu-list" aria-label="Ouvrir le menu : planning, préférences, historique, favoris" title="Menu">
+                    <span class="tm-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                </button>
+                <div id="tools-menu-list" class="tools-menu-list" role="menu" aria-labelledby="tools-menu-btn">
+                        <button id="open-planning-btn" class="topbar-btn tm-item" role="menuitem" aria-label="Ouvrir le planning de la semaine" title="Planifier mes repas de la semaine">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><line x1="3.5" y1="10" x2="20.5" y2="10"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="16" y1="3" x2="16" y2="7"></line>
+                            </svg>
+                            <span class="topbar-btn-text">Planning</span>
+                        </button>
+                        <button id="open-settings-btn" class="topbar-btn tm-item" role="menuitem" aria-label="Ouvrir mes préférences" title="Préférences, allergies et ce que je n'aime pas">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="17" x2="20" y2="17"></line>
+                                <circle cx="9" cy="7" r="2.3" fill="var(--card-solid)"></circle><circle cx="15" cy="17" r="2.3" fill="var(--card-solid)"></circle>
+                            </svg>
+                            <span class="topbar-btn-text">Préférences</span>
+                            <span id="settings-count" class="settings-count hidden-mode" title="Éléments exclus actifs"></span>
+                        </button>
+                        <button id="btn-open-history" class="topbar-btn tm-item" role="menuitem" aria-label="Voir mon historique" title="Mes 20 dernières recettes">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline>
+                            </svg>
+                            <span class="topbar-btn-text">Historique</span>
+                        </button>
+                        <button id="btn-open-favorites" class="topbar-btn tm-item" role="menuitem" aria-label="Voir mes favoris" title="Mes recettes sauvegardées">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 21.5l7.1-7.1 1.7-1.7a5 5 0 0 0 0-7.1z"></path>
+                            </svg>
+                            <span class="topbar-btn-text">Favoris</span>
+                        </button>
+                    </div>
+            </div>
+
             <div class="result-head">
-                <button id="btn-favorite-recipe" class="btn-fav-star" style="display: none;" aria-label="Mettre en favori">☆</button>
-                <div class="topbar-actions" role="toolbar" aria-label="Mes outils">
-                    <button id="open-planning-btn" class="topbar-btn" aria-label="Ouvrir le planning de la semaine" title="Planifier mes repas de la semaine">
-                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><line x1="3.5" y1="10" x2="20.5" y2="10"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="16" y1="3" x2="16" y2="7"></line>
-                        </svg>
-                        <span class="topbar-btn-text">Planning</span>
-                    </button>
-                    <span class="topbar-sep" aria-hidden="true"></span>
-                    <button id="open-settings-btn" class="topbar-btn" aria-label="Ouvrir mes préférences" title="Préférences, allergies et ce que je n'aime pas">
-                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="17" x2="20" y2="17"></line>
-                            <circle cx="9" cy="7" r="2.3" fill="var(--card-solid)"></circle><circle cx="15" cy="17" r="2.3" fill="var(--card-solid)"></circle>
-                        </svg>
-                        <span class="topbar-btn-text">Préférences</span>
-                        <span id="settings-count" class="settings-count hidden-mode" title="Éléments exclus actifs"></span>
-                    </button>
-                    <span class="topbar-sep" aria-hidden="true"></span>
-                    <button id="btn-open-history" class="topbar-btn" aria-label="Voir mon historique" title="Mes 20 dernières recettes">
-                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline>
-                        </svg>
-                        <span class="topbar-btn-text">Historique</span>
-                    </button>
-                    <span class="topbar-sep" aria-hidden="true"></span>
-                    <button id="btn-open-favorites" class="topbar-btn" aria-label="Voir mes favoris" title="Mes recettes sauvegardées">
-                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 21.5l7.1-7.1 1.7-1.7a5 5 0 0 0 0-7.1z"></path>
-                        </svg>
-                        <span class="topbar-btn-text">Favoris</span>
-                    </button>
-                </div>
                 <div class="variation-tabs" id="variationTabsZone" style="display: none;">
                     <button class="var-tab active-variant" data-variant="original">✨ Original</button>
                     <button class="var-tab" data-variant="healthy">🌿 Healthy</button>
@@ -354,6 +356,7 @@
             </section>
 
             <div class="mrcook-layout" id="recipeCard">
+                <button id="btn-favorite-recipe" class="btn-fav-star card-fav-star" style="display: none;" aria-label="Mettre en favori" data-html2canvas-ignore="true">☆</button>
                 <div class="recipe-top-header" style="text-align: center; margin-bottom: 25px;">
                     <p id="recipeKicker" class="recipe-kicker hidden-mode"></p>
                     <h2 id="recipeTitle" class="main-recipe-title" style="margin-bottom: 20px;">Laboratoire Culinaire</h2>
