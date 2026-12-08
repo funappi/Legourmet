@@ -12,6 +12,8 @@
     <meta property="og:image" content="https://funappi.github.io/Legourmet/docs/apercu.png">
     <meta name="twitter:card" content="summary_large_image">
     <script>try { var savedTheme = localStorage.getItem("lg_theme"); if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme; } catch (e) {}</script>
+    <script>/* Couleur du thème (Préférences > Thème) ; sans valeur = néon rose par défaut */
+        try { var acc = localStorage.getItem("lg_accent"); if (/^(emeraude|ocean|lavande|agrume)$/.test(acc || "")) document.documentElement.dataset.accent = acc; } catch (e) {}</script>
     <script>/* Mode de l'appli : « create » (création de recette) ou « web » (recette d'internet). Un lien partagé ouvre le mode web. */
         (function () { var root = document.documentElement, mode = "create";
             try { var q = new URLSearchParams(location.search); if (localStorage.getItem("lg_start_mode") === "web" || q.has("url") || q.has("text") || q.has("import")) mode = "web"; } catch (e) {}
@@ -326,7 +328,7 @@
             <section class="web-home" id="web-home" aria-labelledby="web-home-title">
                 <div class="wh-hero" aria-hidden="true">
                     <span class="wh-bubble wh-b1">TikTok</span><span class="wh-bubble wh-b2">Instagram</span><span class="wh-bubble wh-b3">YouTube</span><span class="wh-bubble wh-b4">Blogs</span>
-                    <span class="wh-plate">🍜</span>
+                    <span class="wh-plate"><img class="wh-bowl" src="icons/ramen.png" alt="" width="121" height="116" decoding="async"></span>
                 </div>
                 <h2 id="web-home-title" class="welcome-title">Une recette vue sur internet&nbsp;?</h2>
                 <p class="welcome-sub">Colle le lien de la vidéo ou de l'article. Le chef récupère la recette, la traduit en français et l'écrit dans tes unités.</p>
@@ -542,6 +544,13 @@
             </section>
 
             <section class="settings-section">
+                <h4>🎨 Thème</h4>
+                <p class="settings-help">La couleur de l'appli, en sombre ou en clair. Enregistré sur cet appareil.</p>
+                <div class="pref-block"><span class="pref-label">Couleur</span><div id="pref-theme-color" class="theme-swatches" role="group" aria-label="Couleur du thème"></div></div>
+                <div class="pref-block"><span class="pref-label">Luminosité</span><div id="pref-theme-mode" class="chip-grid" role="group" aria-label="Sombre ou clair"></div></div>
+            </section>
+
+            <section class="settings-section">
                 <h4>🧭 Mode au démarrage</h4>
                 <p class="settings-help">Le mode affiché à l'ouverture de l'appli. Tu peux toujours changer avec le sélecteur en haut de la page.</p>
                 <div id="pref-start-mode" class="chip-grid" role="group" aria-label="Mode au démarrage"></div>
@@ -703,6 +712,7 @@
     <script defer src="menu.js"></script>
     <script defer src="planning.js"></script>
     <script defer src="cooking.js"></script>
+    <script defer src="theme.js"></script>
     <script defer src="import.js"></script>
     <script defer src="pwa.js"></script>
     <script defer src="main.js"></script>

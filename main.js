@@ -333,6 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const root = document.documentElement;
         root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
         try { localStorage.setItem("lg_theme", root.dataset.theme); } catch (e) {}
+        window.dispatchEvent(new Event("lg:theme-changed"));
     });
 
     // --- 2. LOGIQUE GÉNÉRIQUE DES CARTES SÉLECTIONNABLES (D.R.Y) ---
@@ -1173,6 +1174,7 @@ document.addEventListener("DOMContentLoaded", () => {
     Planning.init(LG);
     Shopping.init();
     Cooking.init(LG);
+    Theme.init();
     AppMode.init();
     Importer.init(LG);
 
