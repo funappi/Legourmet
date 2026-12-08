@@ -290,6 +290,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function openRecipePack({ pack, context = null, historyId = null, keepMenu = false, fromPlan = false }) {
         if (!keepMenu) Menu.hideTabs();
         if (!fromPlan) Planning.hideSide();
+        AppMode.leaveHome();
         AppState.activeRecipePack = pack;
         AppState.activeRecipeContext = context;
         AppState.activeHistoryId = historyId;
@@ -310,6 +311,23 @@ document.addEventListener("DOMContentLoaded", () => {
     // Sur téléphone, on démarre sur l'accueil (le menu des réglages reste à un tap via ☰).
     if (window.matchMedia?.("(max-width: 768px)").matches) UIManager.closeSidebar();
     DOM.get("close-sidebar-btn")?.addEventListener("click", UIManager.closeSidebar);
+
+    // Menu déroulant des outils : le burger tourne pendant que la liste se déroule ; se referme au choix d'un outil.
+    (() => {
+        const menu = DOM.get("toolsMenu"), btn = DOM.get("tools-menu-btn");
+        if (!menu || !btn) return;
+        const setOpen = (open) => {
+            menu.classList.toggle("is-open", open);
+            btn.setAttribute("aria-expanded", String(open));
+            btn.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu : planning, préférences, historique, favoris");
+        };
+        btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(!menu.classList.contains("is-open")); });
+        DOM.get("tools-menu-list")?.addEventListener("click", (e) => { if (e.target.closest(".tm-item")) setOpen(false); });
+        document.addEventListener("click", (e) => { if (!menu.contains(e.target)) setOpen(false); });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && menu.classList.contains("is-open")) { setOpen(false); btn.focus(); }
+        });
+    })();
 
     DOM.get("theme-toggle")?.addEventListener("click", () => {
         const root = document.documentElement;
@@ -559,6 +577,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function describeError(error) {
         if (!navigator.onLine) return "Tu es hors ligne : le chef IA a besoin d'internet pour créer une recette. Tes favoris, ton historique, ton planning et ton mode cuisine restent disponibles.";
         if (error?.name === "AbortError") return "Le serveur met trop de temps à répondre (il se réveille peut-être). Réessaie dans un instant.";
+        // Erreur expliquée par le serveur (lien illisible, pas de recette trouvée, fichier trop lourd…)
+        if ([400, 413, 422].includes(error?.status) && error?.server?.error) return error.server.error;
         if (error?.status === 401) return Settings.apiKey() ? "Groq a refusé ta clé API. Vérifie-la dans Préférences > Ma clé API Groq." : "Clé API manquante. Ajoute ta clé gratuite dans Préférences > Ma clé API Groq.";
         if (error?.status === 429) return "Quota Groq atteint (trop de demandes, ou limite du jour du plan gratuit). Attends un peu, ou ajoute ta propre clé dans Préférences > Ma clé API Groq." + (error.detail ? ` Détail : ${error.detail}` : "");
         if (error?.status >= 500) return "Le chef IA a eu un contretemps en cuisine (erreur du serveur). Ça passe souvent au deuxième essai." + (error.detail ? ` Détail : ${error.detail}` : "");
@@ -568,22 +588,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Une tentative : affiche le chargement, appelle le serveur, renvoie { data } | { error } | { cancelled }
-    async function attemptRequest(endpoint, payload, { step, title, validate, art = false, progress = null }) {
+    // payload : objet (envoyé en JSON) ou FormData (fichier vidéo de l'import). timeoutMs : délai propre à la route.
+    async function attemptRequest(endpoint, payload, { step, title, validate, art = false, progress = null, timeoutMs = REQUEST_TIMEOUT_MS }) {
         const controller = new AbortController();
         let cancelled = false;
         Loader.show({ step, title, art, progress, onCancel: () => { cancelled = true; controller.abort(); } });
-        const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        const isForm = typeof FormData !== "undefined" && payload instanceof FormData;
+        const headers = llmHeaders();
+        if (isForm) delete headers['Content-Type'];   // le navigateur pose lui-même la frontière multipart
         try {
             const response = await fetch(`${BACKEND_URL}/${endpoint}`, {
                 method: 'POST',
-                headers: llmHeaders(),
-                body: JSON.stringify(payload),
+                headers,
+                body: isForm ? payload : JSON.stringify(payload),
                 signal: controller.signal
             });
             if (!response.ok) {
                 const err = new Error(`HTTP ${response.status}`);
                 err.status = response.status;
-                try { err.detail = (await response.json())?.detail || ""; } catch (e) {}
+                try { err.server = await response.json(); err.detail = err.server?.detail || ""; } catch (e) {}
                 throw err;
             }
             const data = await response.json();
@@ -596,7 +620,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
             if (cancelled) return { cancelled: true };
             console.error(error);
-            return { error: describeError(error) };
+            return { error: describeError(error), status: error?.status, server: error?.server || null };
         } finally {
             clearTimeout(timeoutId);
         }
@@ -1101,6 +1125,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Petit libellé gris au-dessus du titre : « Plat · Lundi soir » ou « Entrée · menu ». Le titre, lui, reste celui du chef.
     function kickerText(context) {
+        if (context?.origin === "import") {
+            const platform = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", web: "le web", text: "un texte collé" }[context.source?.platform] || "le web";
+            return `Recette importée · ${platform}`;
+        }
         if (!context?.course || !context.origin) return "";
         if (context.origin === "menu") return `${context.course} · menu`;
         return context.slot ? `${context.course} · ${context.slot}` : context.course;
@@ -1108,7 +1136,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- 10bis. PONT pour les modules Menu / Planning / Courses ---
     const LG = {
-        buildPayload, apiRequest, openRecipePack, isValidVariant, Loader, RecipeHistory,
+        buildPayload, apiRequest, attemptRequest, requireApiKey, openRecipePack, isValidVariant, Loader, RecipeHistory,
         // Un seul plat généré à la fois (planning, menu) : ménage le quota du plan gratuit.
         async generateMeal({ course, slot = "", origin = "plan", avoid = [], menuTitles = [], vary = true, inspiration = "", dishTitle = "", title }) {
             const p = buildPayload(course);
@@ -1145,6 +1173,8 @@ document.addEventListener("DOMContentLoaded", () => {
     Planning.init(LG);
     Shopping.init();
     Cooking.init(LG);
+    AppMode.init();
+    Importer.init(LG);
 
     // Courses de la recette affichée (ou du menu complet s'il y en a un)
     DOM.get("btn-shop-recipe")?.addEventListener("click", () => {
@@ -1241,6 +1271,32 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }, true);
 
+    // Recette importée : lien vers l'original, langue d'origine, portions d'origine, astuces du créateur.
+    function renderSource(source, variantKey) {
+        const el = DOM.get("recipeSource");
+        if (!el) return;
+        DOM.toggle(el, !!source);
+        if (!source) { el.innerHTML = ""; return; }
+        let host = "";
+        try { host = source.url ? new URL(source.url).hostname.replace(/^www\./, "") : ""; } catch (e) {}
+        const who = source.author ? (["tiktok", "instagram"].includes(source.platform) ? `@${source.author.replace(/^@/, "")}` : source.author) : "";
+        const label = [who, host].filter(Boolean).join(" · ") || "la source";
+        const link = /^https?:\/\//i.test(source.url || "")
+            ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ↗</a>` : escapeHtml(label);
+        const facts = [];
+        if (source.language_name && source.language !== "fr") facts.push(`traduite ${source.language_name}`);
+        if (source.servings > 1) facts.push(`prévue pour ${source.servings} à l'origine`);
+        if (source.transcribed) facts.push("lue dans la vidéo");
+        const notes = [];
+        if (variantKey !== "original") notes.push("Version adaptée par le chef IA à partir de la recette importée.");
+        if (source.quantities_estimated) notes.push("Certaines quantités manquaient dans la source : elles sont estimées par l'IA.");
+        (source.warnings || []).forEach(w => notes.push(w));
+        el.innerHTML = `<span>Source : ${link}${facts.length ? " · " + escapeHtml(facts.join(" · ")) : ""}</span>`
+            + notes.map(n => `<span class="rs-note">${escapeHtml(n)}</span>`).join("")
+            + (variantKey === "original" ? (source.tips || []).map(t => `<span class="rs-tip">💡 ${escapeHtml(t)}</span>`).join("") : "")
+            + (AppMode.current() === "web" ? `<button type="button" class="rs-again" data-html2canvas-ignore="true">🔗 Importer une autre recette</button>` : "");
+    }
+
     // --- 11. MOTEUR DE RENDU INTERACTIF ---
     window.renderSelectedVariant = function(variantKey) {
         const data = AppState.activeRecipePack[variantKey]; 
@@ -1257,6 +1313,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const kicker = kickerText(AppState.activeRecipeContext);
         const kickerEl = DOM.get("recipeKicker");
         if (kickerEl) { kickerEl.textContent = kicker; DOM.toggle(kickerEl, !!kicker); }
+        renderSource(AppState.activeRecipeContext?.origin === "import" ? AppState.activeRecipeContext.source : null, variantKey);
         ['p-time', 'c-time', 't-time'].forEach(type => {
             const key = type[0] === 't' ? 'total' : type === 'p-time' ? 'prep' : 'cook';
             DOM.get(type).innerText = data[`${key}_time`] ? `${data[`${key}_time`]} min` : "--";

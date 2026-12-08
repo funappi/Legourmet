@@ -800,3 +800,123 @@ body.is-offline .app-container { padding-top: 44px; }
 .plan-reroll-all { flex: 1; padding: 10px 12px; border-radius: 12px; border: none; background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
 .plan-reroll-all:disabled { opacity: 0.5; cursor: wait; }
 .plan-reroll-bar.hidden-mode { display: none; }
+
+/* ==========================================================================
+   MODES : CRÉATION DE RECETTE / RECETTE D'INTERNET (l'un ou l'autre, comme le thème)
+   ========================================================================== */
+.mode-switch { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; gap: 2px; padding: 4px; background: var(--card-solid); border: 1px solid var(--border-glass); border-radius: 999px; box-shadow: 0 6px 18px var(--shadow-color); }
+.mode-opt { height: 36px; padding: 0 16px; border: none; border-radius: 999px; background: transparent; color: var(--text-muted); font-size: 0.85rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background 0.2s, color 0.2s, box-shadow 0.2s; touch-action: manipulation; }
+.mode-opt:hover { color: var(--text-light); }
+.mode-opt[aria-checked="true"] { background: linear-gradient(135deg, var(--accent) 0%, #fb7185 100%); color: #fff; box-shadow: 0 3px 10px var(--accent-glow); }
+.mode-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Accueil d'un mode : on cache la recette en cours (elle reste dans l'historique) */
+html[data-view="home"] #recipeCard, html[data-view="home"] #variationTabsZone,
+html[data-view="home"] #btn-favorite-recipe, html[data-view="home"] #courseTabsZone { display: none !important; }
+html[data-mode="create"][data-view="home"] #welcome-screen.hidden-mode { display: flex !important; }
+html[data-mode="web"] #welcome-screen, html[data-mode="web"] .tools-panel, html[data-mode="web"] #burger-toggle { display: none !important; }
+.web-home { display: none; }
+html[data-mode="web"][data-view="home"] .web-home { display: flex; }
+
+/* ==========================================================================
+   ACCUEIL DU MODE INTERNET + FORMULAIRE D'IMPORT
+   ========================================================================== */
+.web-home { width: 100%; max-width: 760px; flex-direction: column; align-items: center; gap: 14px; padding: 8px 8px 24px; text-align: center; }
+.wh-hero { position: relative; width: 240px; height: 150px; margin-bottom: 4px; }
+.wh-plate { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 104px; height: 104px; font-size: 3rem; border-radius: 50%; background: var(--card-solid); border: 10px solid color-mix(in srgb, var(--accent) 14%, var(--card-solid)); box-shadow: 0 14px 30px var(--shadow-color); }
+.wh-bubble { position: absolute; padding: 5px 11px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; color: #fff; box-shadow: 0 6px 14px var(--shadow-color); animation: whFloat 4s ease-in-out infinite; }
+.wh-b1 { left: 0; top: 14px; background: #111827; }
+.wh-b2 { right: 0; top: 4px; background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af); animation-delay: -1s; }
+.wh-b3 { left: 12px; bottom: 10px; background: #ef4444; animation-delay: -2s; }
+.wh-b4 { right: 8px; bottom: 20px; background: #16a34a; animation-delay: -3s; }
+@keyframes whFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .wh-bubble { animation: none; } }
+
+.import-form { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 600px; }
+.import-form .hero-ask { margin-top: 6px; }
+.hero-ask input[type="url"] { flex: 1; min-width: 0; padding: 12px 0; background: transparent; border: none; border-radius: 0; font-size: 1rem; color: var(--text-light); }
+.hero-ask input[type="url"]:focus { outline: none; border: none; }
+.import-more { width: 100%; text-align: left; border: 1px solid var(--border-glass); border-radius: 14px; padding: 10px 14px; background: var(--card-solid); }
+.import-more[open] { display: flex; flex-direction: column; gap: 8px; }
+.import-more summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+.import-more summary:hover { color: var(--accent); }
+.import-more .pref-label small { font-weight: 400; }
+.import-more .pref-textarea { min-height: 90px; font-size: 0.9rem; }
+.import-file { font-size: 0.85rem; color: var(--text-muted); max-width: 100%; }
+.import-file::file-selector-button { margin-right: 10px; background: var(--element-bg); border: 1px solid var(--border-glass); color: var(--text-light); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.import-check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; cursor: pointer; }
+.import-check input { margin-top: 3px; accent-color: var(--accent); }
+.import-error { width: 100%; text-align: left; font-size: 0.85rem; line-height: 1.45; color: var(--text-light); background: rgba(244, 63, 94, 0.12); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; }
+
+.wh-steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; margin-top: 10px; padding: 0; }
+.wh-step { --tint: var(--accent); position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 16px 14px; text-align: left; background: color-mix(in srgb, var(--tint) 10%, var(--card-solid)); border: 1px solid color-mix(in srgb, var(--tint) 30%, transparent); border-radius: 18px; }
+.wh-step strong { font-size: 0.95rem; color: var(--text-light); }
+.wh-step span:last-child { font-size: 0.8rem; line-height: 1.45; color: var(--text-muted); }
+.wh-emoji { font-size: 1.5rem; margin-bottom: 2px; }
+.wh-num { position: absolute; top: 12px; right: 14px; font-family: 'Fraunces', Georgia, serif; font-size: 1.4rem; font-weight: 800; color: color-mix(in srgb, var(--tint) 60%, var(--text-muted)); }
+.wh-foot { max-width: 520px; text-align: center; margin-top: 4px; }
+
+/* Fiche importée : source, langue, astuces */
+.recipe-source { max-width: 620px; margin: -8px auto 18px; font-size: 0.82rem; line-height: 1.5; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.recipe-source a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.recipe-source .rs-note { font-size: 0.78rem; }
+.recipe-source .rs-tip { font-style: italic; }
+.rs-again { margin-top: 6px; padding: 6px 14px; border-radius: 999px; border: 1px dashed var(--border-glass); background: transparent; color: var(--text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.rs-again:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Versions (Original / Healthy / Protéiné / Gourmand) : toujours sur une seule ligne */
+.result-head .variation-tabs { flex-wrap: nowrap; }
+.var-tab { white-space: nowrap; }
+
+@media (max-width: 850px) {
+    .result-head { align-items: stretch; }
+    .result-head .topbar-actions, .result-head .btn-fav-star { align-self: flex-end; }
+    .result-head .variation-tabs { width: 100%; gap: 6px; justify-content: space-between; }
+    .result-head .var-tab { flex: 1 1 0; min-width: 0; padding: 10px 4px; font-size: 0.74rem; text-align: center; }
+    .wh-steps { grid-template-columns: 1fr; }
+    .wh-step { padding: 14px 44px 12px 14px; }
+    .mode-switch { top: 15px; }
+    .mode-opt { height: 36px; padding: 0 13px; font-size: 0.8rem; }
+}
+@media (max-width: 370px) {
+    .result-head .var-tab { font-size: 0.68rem; padding: 10px 2px; }
+    .mode-opt { padding: 0 10px; }
+}
+
+/* ==========================================================================
+   MENU DÉROULANT DES OUTILS (planning, préférences, historique, favoris)
+   Le burger fait un tour sur lui-même pendant que le menu se déroule comme une langue.
+   ========================================================================== */
+.tools-menu { --tm-speed: 0.45s; position: absolute; top: 18px; right: 20px; z-index: 70; }
+.tools-menu-btn { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; background: var(--card-solid); border: 1px solid var(--border-glass); border-radius: 50%; color: var(--text-light); cursor: pointer; box-shadow: 0 6px 18px var(--shadow-color); transition: border-color 0.2s, color 0.2s; touch-action: manipulation; }
+.tools-menu-btn:hover, .tools-menu.is-open .tools-menu-btn { border-color: var(--accent); color: var(--accent); }
+.tools-menu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tm-bars { display: flex; flex-direction: column; gap: 4px; width: 20px; transition: transform var(--tm-speed) linear; }
+.tm-bars span { display: block; height: 2px; border-radius: 2px; background: currentColor; }
+.tools-menu.is-open .tm-bars { transform: rotate(360deg); }
+
+.tools-menu-list { position: absolute; top: calc(100% + 8px); right: 0; display: flex; flex-direction: column; gap: 2px; min-width: 220px; padding: 6px; background: var(--card-solid); border: 1px solid var(--border-glass); border-radius: 18px; box-shadow: 0 14px 34px var(--shadow-color);
+    transform-origin: top right; clip-path: inset(0 0 100% 0 round 18px); transform: translateY(-6px); visibility: hidden;
+    transition: clip-path var(--tm-speed) linear, transform var(--tm-speed) linear, visibility 0s linear var(--tm-speed); }
+.tools-menu.is-open .tools-menu-list { clip-path: inset(0 0 0 0 round 18px); transform: translateY(0); visibility: visible; transition: clip-path var(--tm-speed) linear, transform var(--tm-speed) linear, visibility 0s; }
+.tools-menu-list .tm-item { width: 100%; justify-content: flex-start; height: 44px; padding: 0 14px; border-radius: 12px; }
+.tools-menu-list .topbar-btn-text { display: inline; }
+.tools-menu-list .topbar-btn .settings-count { position: static; margin-left: auto; }
+@media (prefers-reduced-motion: reduce) { .tools-menu { --tm-speed: 0.01s; } }
+@media (min-width: 1180px) { body.has-plan-side .tools-menu { right: 330px; } }
+
+/* Versions centrées ; l'étoile des favoris passe dans le coin de la fiche */
+.result-head { align-items: center; }
+.result-head .variation-tabs { justify-content: center; }
+.mrcook-layout { position: relative; }
+.card-fav-star { position: absolute; top: 14px; right: 14px; z-index: 2; }
+@media (max-width: 850px) {
+    .tools-menu { top: 15px; right: 15px; }
+    .card-fav-star { top: 10px; right: 10px; }
+}
+
+/* Icône « curseurs » du panneau de création (distincte du burger des outils) */
+.burger-btn { display: grid; place-items: center; line-height: 0; }
+.burger-btn svg circle { stroke: none; }
+/* Ordinateur : un peu d'air entre le sélecteur de mode et les versions */
+@media (min-width: 851px) { .result-panel { padding-top: 104px; } }

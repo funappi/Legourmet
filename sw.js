@@ -1,10 +1,10 @@
 // Service worker : l'application s'ouvre sans réseau (favoris, historique, planning, courses, mode cuisine).
 // Les recettes viennent du serveur IA : elles ne sont jamais mises en cache ici (elles restent dans le navigateur).
-const CACHE = "lg-shell-v3";
+const CACHE = "lg-shell-v4";
 const SHELL = [
   "./", "./index.html", "./style.css", "./manifest.webmanifest",
   "./inventory.js", "./units.js", "./settings.js", "./history.js", "./loader-art.js", "./shopping.js",
-  "./pwa.js", "./menu.js", "./planning.js", "./cooking.js", "./main.js",
+  "./pwa.js", "./menu.js", "./planning.js", "./cooking.js", "./import.js", "./main.js",
   "./icons/favicon.svg", "./icons/favicon-64.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"
 ];
 

@@ -37,6 +37,7 @@
 - [À propos du projet](#-à-propos-du-projet)
 - [Fonctionnalités clés](#-fonctionnalités-clés)
 - [Menu, planning & liste de courses](#️-menu-planning--liste-de-courses)
+- [Importer une recette (TikTok, Instagram, YouTube, article)](#-importer-une-recette-tiktok-instagram-youtube-article)
 - [Architecture & Pipeline IA](#️-architecture--pipeline-ia)
 - [Structure du Projet](#-structure-du-projet)
 - [Documentation de l'API REST](#-documentation-de-lapi-rest)
@@ -101,6 +102,27 @@ Un seul plat est généré à la fois (ménage le quota du plan gratuit de Groq)
 
 ---
 
+## 🔗 Importer une recette (TikTok, Instagram, YouTube, article)
+
+En haut de la page, un sélecteur passe de **🧑‍🍳 Création** à **🔗 Internet** (l'un ou l'autre ; mode au démarrage réglable dans Préférences, Création par défaut). Les outils (Planning, Préférences, Historique, Favoris) sont dans le menu ☰ en haut à droite. Dans le mode Internet, on colle un lien, et le chef renvoie une fiche Le Gourmet **en français**, en **métrique pour 1 personne**, affichée ensuite dans les unités choisies (Préférences > Unités : métrique / US, °C / °F / thermostat). La fiche s'ouvre pour le nombre de personnes de l'original et garde le lien vers la source. Les versions Healthy, Protéiné et Gourmand se génèrent au clic à partir de la recette importée.
+
+| Source | Ce que le serveur lit |
+|---|---|
+| **TikTok** | La légende, via l'oEmbed officiel (`www.tiktok.com/oembed`, sans clé). Liens courts résolus. |
+| **Instagram** | La légende d'un post ou d'un Reel public : page *embed* d'Instagram, puis oEmbed sans jeton de Meta, puis balises `og`. |
+| **YouTube** | Titre + description complète de la vidéo. |
+| **Article / blog** | Les données structurées `schema.org/Recipe` (JSON-LD) quand elles existent, sinon le texte de l'article. |
+| **Texte collé** | Légende, commentaire épinglé, page… dans n'importe quelle langue. |
+| **Vidéo sans texte** | Transcription **Whisper** (Groq, clé de l'utilisateur) : soit le fichier envoyé depuis le site (25 Mo max), soit l'audio récupéré par le serveur si `yt-dlp` est installé. Case « Écouter la vidéo automatiquement » : seulement quand la légende ne contient pas la recette. |
+
+**Coût en quota** : 1 appel IA par import, + 1 transcription si la vidéo est écoutée.
+
+**Partage depuis le téléphone** : une fois l'appli installée (Android), Le Gourmet apparaît dans le menu *Partager* de TikTok / Instagram (`share_target` du manifeste). Un lien `index.html?import=<url>` ouvre aussi l'import pré-rempli.
+
+**PythonAnywhere (compte gratuit)** : les sorties Internet passent par une liste de sites autorisés. `www.tiktok.com`, `.instagram.com`, `.facebook.com`, `.cdninstagram.com`, `.fbcdn.net` et `api.groq.com` en font partie. Les blogs non autorisés passent automatiquement par `api.allorigins.win` ; si ça échoue, le site propose de coller le texte. Un compte payant n'a pas cette limite.
+
+---
+
 ## 🏗️ Architecture & Pipeline IA
 
 Le système repose sur un **moteur hybride dégroupé** où Python joue le rôle d'arbitre déterministe et le LLM le rôle de créateur gastronomique.
@@ -140,9 +162,11 @@ Le système repose sur un **moteur hybride dégroupé** où Python joue le rôle
 .
 ├── index.html, main.js, style.css                 # Front (GitHub Pages)
 ├── inventory.js, settings.js, history.js          # Suggestions, paramètres/exclusions, historique
+├── import.js                                      # Import d'une recette depuis un lien, un texte ou une vidéo
 ├── .github/workflows/deploy.yml                   # CI : déploiement + maintenance PythonAnywhere
 └── Gourmet/                                       # Back (PythonAnywhere)
     ├── app.py              # API Flask (Groq + SQLite)
+    ├── importer.py         # Import de recettes : TikTok, Instagram, YouTube, articles (bibliothèque standard)
     ├── database.py         # (Re)construit legourmet.db
     ├── legourmet.db        # ≈ 95 ingrédients (nom, catégorie, kcal)
     ├── requirements.txt
@@ -160,6 +184,7 @@ Le système repose sur un **moteur hybride dégroupé** où Python joue le rôle
 | `POST` | `/generate-ideas` | Phase 1 : renvoie `{"ideas": [{"title", "description"}]}` (3 idées) |
 | `POST` | `/generate-recipe` | Phase 2 : renvoie les 4 variantes `original`, `healthy`, `protein`, `gourmand` |
 | `POST` | `/adjust-recipe` | `{instruction, variant_key, recipe, equipment, exclusions}` → `{"recipe": …}` (version modifiée selon une phrase) |
+| `POST` | `/import-recipe` | `{url, text, listen}` en JSON, ou formulaire avec un fichier `media` → `{"recipe", "source", "warnings"}` ; `422 {"error", "code", "can_upload"}` si rien d'exploitable |
 | `POST` | `/regenerate-variant` | `{variant_key, idea_title, previous_title, base_recipe, equipment, exclusions}` → `{"recipe": …}` (nouvelle version différente de la précédente) |
 
 Les deux routes `POST` acceptent le même corps JSON : `simple_prompt`, `ingredients`, `equipment`, `fusion`, `risk`, `time`, `dish_type` (Salé/Sucré), `diet_profile`, `cooking_style`, `chef_instruction_directive`, et `selected_idea` pour `/generate-recipe`. `/generate-ideas` accepte en plus `avoid_titles` (liste de titres déjà proposés, 12 maximum). Toutes les routes de génération acceptent `exclusions` : `{allergies, dislikes, likes, allergy_rules}` (`allergy_rules` : mots-clés par allergène, pour la vérification serveur). Le « moment du repas » (Entrée/Plat/Dessert) voyage dans `chef_instruction_directive`.
