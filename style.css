@@ -136,7 +136,7 @@ h2 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: v
 input:checked + .slider { background-color: var(--accent); }
 input:checked + .slider:before { transform: translateX(18px); }
 
-.equipment-grid, .diet-grid, .style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.equipment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .course-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
 .equip-card, .diet-card, .style-card, .type-card, .course-card, .pd-card { background: var(--input-bg); border: 1px solid var(--border-glass); padding: 12px; border-radius: 8px; text-align: center; cursor: pointer; font-size: 0.85rem; font-weight: 500; user-select: none; transition: 0.2s; }
@@ -231,8 +231,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 .mrcook-layout.show { opacity: 1; transform: translateY(0); display: block; }
 .recipe-top-header { text-align: center; margin-bottom: 25px; width: 100%; }
 
-.btn-bookmark, .btn-fav-star { background: var(--element-bg); border: 1px solid var(--border-glass); color: var(--text-muted); border-radius: 12px; width: 44px; height: 44px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; }
-.btn-bookmark:hover { color: var(--accent); border-color: var(--accent); transform: scale(1.05); }
+.btn-fav-star { background: var(--element-bg); border: 1px solid var(--border-glass); color: var(--text-muted); border-radius: 12px; width: 44px; height: 44px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; }
 .btn-fav-star { font-size: 1.4rem; padding-bottom: 3px; }
 .btn-fav-star:hover { color: #facc15; border-color: #facc15; transform: scale(1.05); }
 .btn-fav-star.is-favorite { color: #facc15 !important; border-color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.5); }
@@ -392,7 +391,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
     .hero-ask-btn { padding: 12px 18px; }
     .loading-card { padding: 26px 18px; }
     .recipe-actions-container { margin-top: 15px; }
-    .btn-bookmark, .btn-fav-star { width: 40px; height: 40px; }
+    .btn-fav-star { width: 40px; height: 40px; }
 }
 
 /* Crédit en bas du panneau de résultats */
@@ -405,12 +404,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 /* ==========================================================================
    11. PARAMÈTRES, HISTORIQUE, AJUSTEMENT DE RECETTE
    ========================================================================== */
-.topbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; margin-left: auto; padding: 4px; background: var(--card-solid); border: 1px solid var(--border-glass); border-radius: 999px; box-shadow: 0 6px 18px var(--shadow-color); }
 .topbar-btn { position: relative; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; background: transparent; border: none; border-radius: 999px; color: var(--text-light); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s; }
 .topbar-btn:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
 .topbar-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .topbar-btn .settings-count { position: absolute; top: 1px; left: 24px; margin: 0; min-width: 16px; height: 16px; font-size: 0.65rem; }
-.topbar-sep { width: 1px; height: 18px; background: var(--border-glass); }
 
 .settings-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 700; }
 
@@ -483,7 +480,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 .pd-master { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.9rem; font-weight: 600; }
 .pd-master-help { margin-top: -4px; }
 .pd-editor { display: flex; flex-direction: column; gap: 18px; padding: 16px; background: var(--input-bg); border: 1px solid var(--border-glass); border-radius: 14px; transition: opacity 0.3s, filter 0.3s; }
-.pd-editor-wrap-off, #panel-editor-wrap.is-off .pd-editor { opacity: 0.35; filter: grayscale(100%); pointer-events: none; }
+#panel-editor-wrap.is-off .pd-editor { opacity: 0.35; filter: grayscale(100%); pointer-events: none; }
 .pd-section .group-header { margin-bottom: 12px; }
 .pd-sublabel { margin: 14px 0 8px; display: block; }
 .pd-sublabel:first-child { margin-top: 0; }
@@ -555,21 +552,8 @@ body.no-scroll { overflow: hidden; }
 .course-tab-name { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
 .course-tab.is-active .course-tab-name { color: var(--accent); }
 .course-tab-title { font-size: 0.85rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; }
-.plan-back-bar { width: 100%; max-width: 850px; margin-bottom: 10px; }
 .var-tab.is-missing { opacity: 0.6; border-style: dashed; }
 .btn-shop { margin-bottom: 0; }
-
-/* --- menu --- */
-.menu-modal { max-width: 640px; max-height: 88vh; }
-.menu-hint { color: var(--text-muted); font-size: 0.85rem; margin-top: -10px; }
-.menu-courses { display: flex; flex-direction: column; gap: 22px; }
-.menu-course-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.menu-course-head h4 { font-size: 1rem; }
-.menu-ideas { display: flex; flex-direction: column; gap: 8px; }
-.menu-idea { text-align: left; width: 100%; font: inherit; color: inherit; }
-.menu-idea.is-picked { border-color: var(--healthy-color); background: rgba(16, 185, 129, 0.1); box-shadow: 0 0 10px rgba(16, 185, 129, 0.25); }
-.menu-idea.is-picked h4::before { content: "✓ "; color: var(--healthy-color); }
-#menu-write-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 
 /* --- planning --- */
 .planning-page { position: fixed; inset: 0; z-index: 12000; overflow-y: auto; background: var(--bg-main); padding: 20px; }
@@ -600,23 +584,8 @@ body.no-scroll { overflow: hidden; }
 .plan-estimate { font-size: 0.78rem; color: var(--fat-color); min-height: 1em; }
 #plan-generate-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 
-.plan-result-wrap { display: flex; flex-direction: column; gap: 14px; }
-.plan-result-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.plan-summary { color: var(--text-muted); font-size: 0.9rem; }
-.plan-result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn-shop-main { padding: 9px 16px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer; box-shadow: 0 4px 12px var(--accent-glow); }
 .btn-shop-main:disabled { opacity: 0.5; cursor: not-allowed; }
-.plan-result { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-.plan-day-card { background: var(--card-bg); border: 1px solid var(--border-glass); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.plan-day-card h4 { font-size: 0.95rem; }
-.plan-slot-label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
-.plan-meal { display: flex; align-items: stretch; gap: 6px; margin-bottom: 6px; }
-.plan-meal-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border-glass); background: var(--element-bg); color: var(--text-light); font: inherit; font-size: 0.85rem; cursor: pointer; transition: 0.15s; }
-.plan-meal-open:hover { border-color: var(--accent); }
-.plan-meal.is-empty .plan-meal-open { border-style: dashed; color: var(--text-muted); }
-.plan-meal-title { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
-.plan-meal-redo { width: 38px; border-radius: 10px; border: 1px solid var(--border-glass); background: var(--element-bg); cursor: pointer; font-size: 0.95rem; }
-.plan-meal-redo:hover { border-color: var(--accent); }
 
 /* --- liste de courses --- */
 .shopping-modal { max-width: 560px; max-height: 88vh; gap: 12px; }
@@ -656,7 +625,6 @@ body.no-scroll { overflow: hidden; }
     .plan-row { grid-template-columns: 1fr 1fr; }
     .plan-day { grid-column: 1 / -1; padding-top: 6px; }
     .course-tab-title { max-width: 140px; }
-    .plan-result { grid-template-columns: 1fr; }
 }
 
 .planning-inner > .planning-header { flex-direction: row; align-items: center; justify-content: space-between; text-align: left; margin: 0; padding: 4px 0 0; }
@@ -671,8 +639,6 @@ body.no-scroll { overflow: hidden; }
 .plan-side-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 .plan-side-day h4 { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
 .plan-side-meal { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-.plan-dislike { flex: none; width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
-.plan-dislike:disabled { opacity: 0.25; cursor: not-allowed; }
 .plan-side-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-glass); background: var(--element-bg); color: var(--text-light); font: inherit; font-size: 0.82rem; cursor: pointer; transition: 0.15s; }
 .plan-side-open:hover { border-color: var(--accent); }
 .plan-side-meal.is-current .plan-side-open { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -682,8 +648,6 @@ body.no-scroll { overflow: hidden; }
 .plan-side-actions { display: flex; flex-direction: column; gap: 8px; }
 .plan-side-row { display: flex; gap: 8px; }
 .plan-side-row .btn-shop-main { flex: 1; }
-.plan-replace-btn { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); font-weight: 600; font-size: 0.82rem; cursor: pointer; }
-.plan-replace-btn:disabled { border-color: var(--border-glass); background: transparent; color: var(--text-muted); cursor: default; font-weight: 500; }
 .plan-side.is-collapsed .plan-side-list, .plan-side.is-collapsed .plan-side-actions, .plan-side.is-collapsed .plan-side-summary { display: none; }
 .plan-resume { display: flex; gap: 8px; flex-wrap: wrap; }
 .course-tabs-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -874,7 +838,6 @@ html[data-mode="web"][data-view="home"] .web-home { display: flex; }
 
 @media (max-width: 850px) {
     .result-head { align-items: stretch; }
-    .result-head .topbar-actions, .result-head .btn-fav-star { align-self: flex-end; }
     .result-head .variation-tabs { width: 100%; gap: 6px; justify-content: space-between; }
     .result-head .var-tab { flex: 1 1 0; min-width: 0; padding: 10px 4px; font-size: 0.74rem; text-align: center; }
     .wh-steps { grid-template-columns: 1fr; }
