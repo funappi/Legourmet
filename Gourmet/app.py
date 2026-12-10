@@ -860,7 +860,7 @@ def import_recipe():
                 return json_response({"error": "Fichier trop lourd : 25 Mo maximum.", "code": "media_too_big"}, 413)
         else:
             try:
-                media, filename = importer.download_media(source["url"] or url, platform, media_hint)
+                media, filename = importer.download_media(source["url"] or url, media_hint)
             except importer.ImportProblem as p:
                 if not parts:
                     return json_response({"error": p.message, "code": p.code, "can_upload": True}, 422)
