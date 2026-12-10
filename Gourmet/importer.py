@@ -376,7 +376,7 @@ def fetch_web(url):
 # ==========================================
 # 🎧 AUDIO (V3) : récupération côté serveur, quand c'est possible
 # ==========================================
-def download_media(url, platform, hint_url=""):
+def download_media(url, hint_url=""):
     """Renvoie (octets, nom de fichier) de la vidéo/audio, ou lève ImportProblem.
     1) URL directe déjà connue (page embed Instagram, CDN autorisé) ; 2) yt-dlp s'il est installé."""
     if hint_url:
