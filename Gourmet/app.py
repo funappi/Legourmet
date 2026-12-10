@@ -796,6 +796,25 @@ def import_prompt(platform, url, content):
       "ingredients": [{{"name": "Farine de blé", "qty": 62.5, "unit": "g"}}],
       "steps": ["Étape 1...", "Étape 2..."]}}"""
 
+_IMPORT_HITS = {}
+IMPORT_LIMIT, IMPORT_WINDOW = 20, 600   # 20 imports par adresse et par 10 minutes
+
+def _import_allowed():
+    """Limite souple en mémoire (par processus) : freine un usage abusif du serveur comme rebond."""
+    import time
+    ip = (request.headers.get('X-Forwarded-For', '').split(',')[0].strip() or request.remote_addr or '?')[:64]
+    now = time.time()
+    hits = [h for h in _IMPORT_HITS.get(ip, []) if now - h < IMPORT_WINDOW]
+    if len(hits) >= IMPORT_LIMIT:
+        _IMPORT_HITS[ip] = hits
+        return False
+    hits.append(now)
+    _IMPORT_HITS[ip] = hits
+    if len(_IMPORT_HITS) > 5000:
+        for k in [k for k, v in _IMPORT_HITS.items() if not v or now - v[-1] > IMPORT_WINDOW]:
+            _IMPORT_HITS.pop(k, None)
+    return True
+
 @app.route('/import-recipe', methods=['POST'])
 def import_recipe():
     """Reçoit {url, text, listen} en JSON, ou en formulaire avec un fichier « media » (vidéo/audio à transcrire).
@@ -813,6 +832,8 @@ def import_recipe():
     listen = listen if listen in ("auto", "always", "never") else "auto"
     if url and not importer.valid_url(url):
         return json_response({"error": "Ce lien n'est pas valide.", "code": "bad_url"}, 400)
+    if url and not _import_allowed():
+        return json_response({"error": "Trop d'imports d'un coup : réessaie dans quelques minutes.", "code": "rate_limited"}, 429)
     if not url and not text and not upload:
         return json_response({"error": "Colle un lien, un texte ou envoie une vidéo.", "code": "empty"}, 400)
 
@@ -916,4 +937,5 @@ def import_recipe():
     return json_response({"recipe": recipe, "source": source, "warnings": warnings[:3]})
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0')
+    # Lancement local : le débogueur Flask n'est activé que sur demande (FLASK_DEBUG=1) et l'écoute reste locale.
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1', host=os.environ.get('HOST', '127.0.0.1'))
