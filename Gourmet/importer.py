@@ -12,9 +12,11 @@ yt-dlp est OPTIONNEL : s'il est installé, le serveur tente de récupérer l'aud
 ne contient pas la recette. Sinon l'utilisateur peut envoyer le fichier vidéo lui-même depuis le site.
 """
 import html
+import ipaddress
 import json
 import os
 import re
+import socket
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -58,24 +60,59 @@ def detect_platform(url):
         return "youtube"
     return "web"
 
+def _public_host(host):
+    """False si le nom désigne une adresse non publique (réseau privé, boucle locale, lien local,
+    métadonnées du cloud…). Un nom qui ne se résout pas ici est laissé passer : la requête échouera
+    d'elle-même (ou sera refusée par le proxy du serveur). Limite connue : un DNS qui change de
+    réponse entre ce contrôle et la connexion (« DNS rebinding ») n'est pas couvert."""
+    try:
+        infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except (socket.gaierror, UnicodeError, OSError):
+        return True
+    for info in infos:
+        try:
+            addr = ipaddress.ip_address(info[4][0].split("%")[0])
+        except ValueError:
+            return False
+        addr = getattr(addr, "ipv4_mapped", None) or addr
+        if not addr.is_global:
+            return False
+    return True
+
 def valid_url(url):
     parts = urllib.parse.urlsplit(str(url or ""))
     host = (parts.hostname or "").lower()
     if parts.scheme not in ("http", "https") or not host or "." not in host:
         return False
+    try:
+        if parts.port not in (None, 80, 443):   # pas de balayage de ports
+            return False
+    except ValueError:
+        return False
     # Jamais d'adresse interne (le serveur ne doit pas servir de rebond vers son propre réseau).
     if host in ("localhost",) or host.endswith(".local") or re.fullmatch(r"[\d.]+|\[?[0-9a-f:]+\]?", host):
         return False
-    return True
+    return _public_host(host)
 
 
 # ==========================================
 # 🌐 TÉLÉCHARGEMENT
 # ==========================================
+class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+    """Chaque redirection est contrôlée comme l'adresse de départ."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not valid_url(urllib.parse.urljoin(req.full_url, newurl)):
+            raise urllib.error.URLError("redirection vers une adresse refusée")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+_OPENER = urllib.request.build_opener(_SafeRedirect)
+
 def _open(url, accept="text/html,application/json;q=0.9,*/*;q=0.8", timeout=FETCH_TIMEOUT, headers=None):
+    if not valid_url(url):
+        raise ImportProblem("Ce lien n'est pas valide.", "bad_url", 400)
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept,
                                                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8", **(headers or {})})
-    return urllib.request.urlopen(req, timeout=timeout)
+    return _OPENER.open(req, timeout=timeout)
 
 def _decode(raw, resp):
     charset = resp.headers.get_content_charset() or "utf-8"

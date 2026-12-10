@@ -19,17 +19,26 @@ jobs:
         uses: actions/checkout@v4
 
       - name: 1. Interface - Déployer le design sur GitHub Pages
-        uses: JamesIves/github-pages-deploy-action@v4
+        # Épinglée sur un commit (v4.9.0) : une action tierce ne peut plus être modifiée sans que ça se voie ici.
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445
         with:
           folder: .
           branch: gh-pages
 
       - name: 2. Sécurité - Cliquer sur le bouton jaune (Prolonger de 30 jours)
+        env:
+          PA_USER: ${{ secrets.PA_USER }}
+          PA_DOMAIN: ${{ secrets.PA_DOMAIN }}
+          PA_API_TOKEN: ${{ secrets.PA_API_TOKEN }}
         run: |
-          curl -X POST https://www.pythonanywhere.com/api/v0/user/${{ secrets.PA_USER }}/webapps/${{ secrets.PA_DOMAIN }}/extend/ \
-            -H "Authorization: Token ${{ secrets.PA_API_TOKEN }}"
+          curl -sS -X POST "https://www.pythonanywhere.com/api/v0/user/${PA_USER}/webapps/${PA_DOMAIN}/extend/" \
+            -H "Authorization: Token ${PA_API_TOKEN}"
 
       - name: 3. Redémarrage - Recharger le serveur PythonAnywhere
+        env:
+          PA_USER: ${{ secrets.PA_USER }}
+          PA_DOMAIN: ${{ secrets.PA_DOMAIN }}
+          PA_API_TOKEN: ${{ secrets.PA_API_TOKEN }}
         run: |
-          curl -X POST https://www.pythonanywhere.com/api/v0/user/${{ secrets.PA_USER }}/webapps/${{ secrets.PA_DOMAIN }}/reload/ \
-            -H "Authorization: Token ${{ secrets.PA_API_TOKEN }}"
+          curl -sS -X POST "https://www.pythonanywhere.com/api/v0/user/${PA_USER}/webapps/${PA_DOMAIN}/reload/" \
+            -H "Authorization: Token ${PA_API_TOKEN}"
